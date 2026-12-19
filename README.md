@@ -88,6 +88,19 @@ A transient diagnostic should report attempts 503 then 200 and an outcome of `re
 
 Valid scenario identifiers are `healthy`, `bad_request`, `auth`, `forbidden`, `not_found`, `rate_limit`, `server_error`, `transient`, `timeout`. Requests must be JSON, up to 4 KiB, and contain only the three supported fields. Responses return a report even when the simulated upstream fails; the HTTP status of the diagnostic endpoint itself describes whether the diagnostic request succeeded.
 
+## Exercício de suporte N2 / N2 support exercise
+
+- [Roteiro de troubleshooting e escalonamento](docs/SUPPORT_N2_RUNBOOK.md) com reprodução HTTP, observação de evidências, hipóteses e encaminhamento.
+- [Coleção no formato Postman v2.1](collections/api-incident-lab.postman_collection.json): cinco requisições locais, com asserções de exemplo. As requisições foram verificadas em integração Python; o ambiente Postman e suas asserções JavaScript não foram executados.
+- Exercício complementar SQLite: quatro chamados e seis eventos sintéticos, correlação por ID, LEFT JOIN, agregações, filtros e linha do tempo. É uma base separada do histórico HTTP, em memória e somente leitura após a criação.
+
+```sh
+python -m api_incident_lab.triage --ticket LAB-103
+python -m unittest discover -v
+```
+
+Try the local API collection and synthetic SQLite investigation. The SQL fixture is independent of the HTTP history; correlation suggests hypotheses, not proven root causes. See the bilingual runbook for steps and limitations.
+
 ## Architecture / Arquitetura
 
 ```mermaid
@@ -113,6 +126,6 @@ See [architecture and roadmap](docs/ARCHITECTURE.md), [business case](docs/BUSIN
 
 MVP for local use only. Not a production HTTP service, real-time monitoring service, security scanner, incident response system, or replacement for analysis of production evidence. It binds to loopback by design, accepts only predefined mock targets, stores no user credentials and keeps at most 100 transient reports. Use synthetic exercises only. No TLS, persistence, multitenancy, SSO or continuous uptime polling is included. Docker is intentionally omitted for the initial loopback-only runtime to avoid widening network exposure. See [SECURITY.md](SECURITY.md).
 
-Validation in the implementation environment: **15 automated tests passed**. Run the suite yourself after cloning; a local test result is not evidence of production readiness. The CI workflow is supplied but remote execution is not claimed here. Browser visual and end-to-end testing are future work; the HTTP tests inspect the dashboard response but do not render it.
+Validation in the implementation environment: **24 automated tests passed** (including five HTTP requests from the collection and eight SQLite exercise tests). Run the suite yourself after cloning; a local test result is not evidence of production readiness. The CI workflow is supplied but remote execution is not claimed here. Browser visual and end-to-end testing are future work; the HTTP tests inspect the dashboard response but do not render it.
 
 License: MIT.
