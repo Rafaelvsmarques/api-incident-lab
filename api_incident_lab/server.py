@@ -119,7 +119,7 @@ def diagnose(base_url, scenario, attempts, credentials):
     for attempt in range(1, attempts + 1):
         headers = {"Accept": "application/json", "X-Lab-Attempt": str(attempt)}
         if credentials != "missing":
-            # Fixed synthetic credentials: never accept a real token from a user.
+            # Credenciais fixas são fictícias; nunca aceite um token real do usuário.
             headers["Authorization"] = "Bearer " + ("lab-token" if credentials == "valid" else "invalid-demo")
         req = Request(f"{base_url}/mock/{scenario}", headers=headers, method="GET")
         attempt_start = time.monotonic()
@@ -142,7 +142,7 @@ def diagnose(base_url, scenario, attempts, credentials):
         can_retry = (status in RETRYABLE or status in {"timeout", "network"}) and attempt < attempts
         delay = min(0.1 * (2 ** (attempt - 1)), 1.0)
         if retry_after:
-            # Honor a valid delta-seconds value; stop rather than sleep over demo budget.
+            # Respeite Retry-After em segundos, mas interrompa se a espera exceder o limite da demonstração.
             try:
                 requested_delay = int(retry_after)
                 if requested_delay > 1:
@@ -159,7 +159,7 @@ def diagnose(base_url, scenario, attempts, credentials):
             break
         time.sleep(delay)
     final_status = records[-1]["status"]
-    # Preserve the first failure as the root-cause clue when a retry recovers.
+    # Mesmo que a retentativa funcione, preserve a primeira falha como pista para o diagnóstico.
     cause_status = records[0]["status"] if final_status == 200 and len(records) > 1 else final_status
     category, cause, recommendation = CAUSES.get(cause_status, (
         "unknown", "Unexpected response status.", "Review upstream logs and request contract."
@@ -192,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
         self.connection.settimeout(5)
 
     def log_message(self, *_args):
-        # Default request logging can expose URL query secrets.
+        # O log padrão de requisições pode expor segredos nos parâmetros da URL.
         pass
 
     def _json(self, status, payload, extra=None):
@@ -213,7 +213,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
-            # A simulated timeout may cause the client to disconnect before sending.
+            # Em um timeout simulado, o cliente pode desconectar antes do envio.
             pass
 
     def _valid_host(self):
@@ -303,7 +303,7 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(size))
             scenario, attempts, credentials = validate_payload(payload)
         except (ValueError, UnicodeDecodeError, RecursionError, TimeoutError) as exc:
-            # Never echo the submitted content.
+            # Não devolva o conteúdo enviado na mensagem de erro.
             self._json(400, {"error": str(exc) if type(exc) is ValueError else "Invalid JSON body."})
             return
         report = diagnose(f"http://127.0.0.1:{self.server.server_port}", scenario, attempts, credentials)
