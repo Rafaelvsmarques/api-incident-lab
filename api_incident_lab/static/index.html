@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Incident Lab | Troubleshooting workspace</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><strong>API Incident Lab</strong><span class="subtitle">Integration reliability workspace</span></div>
+    <span class="local"><span class="dot"></span> Local simulation</span>
+  </header>
+  <main>
+    <div class="intro">
+      <div><p class="eyebrow">TROUBLESHOOTING</p><h1>Incident diagnostics</h1><p>Run real HTTP requests against a safe, synthetic upstream. Inspect the response, retries and recommended next step.</p></div>
+      <a class="quiet-link" href="/health">Health endpoint ↗</a>
+    </div>
+    <section class="metrics" aria-label="Diagnostic metrics">
+      <article><span>Total diagnostics</span><strong id="total">—</strong><small>Latest 100 runs</small></article>
+      <article><span>Successful</span><strong id="successful" class="green">—</strong><small id="recovered">Including recovered runs</small></article>
+      <article><span>Failed</span><strong id="failed" class="orange">—</strong><small>Final status not 200</small></article>
+      <article><span>Avg duration</span><strong id="avg">—</strong><small>Retries included</small></article>
+    </section>
+    <div class="workspace">
+      <section class="panel run-panel">
+        <h2>Run a diagnostic</h2>
+        <form id="run-form">
+          <label for="scenario">Mock scenario</label>
+          <select id="scenario" required></select>
+          <p id="expected" class="hint">Select a result to simulate.</p>
+          <label for="credentials">Test credential</label>
+          <select id="credentials">
+            <option value="missing">None</option><option value="invalid">Invalid synthetic token</option><option value="valid">Valid synthetic token</option>
+          </select>
+          <p class="hint">Used by the authentication scenario. Do not enter real secrets.</p>
+          <label for="attempts">Maximum attempts</label>
+          <select id="attempts"><option>1</option><option selected>2</option><option>3</option></select>
+          <button id="run" type="submit">Run diagnostic</button>
+          <p id="message" role="status"></p>
+        </form>
+        <details><summary>How the lab works</summary><p>The diagnostic client calls this server's mock API using GET. Retryable failures receive bounded backoff; 4xx validation and access errors stop immediately (except 429).</p></details>
+      </section>
+      <section class="panel response-panel">
+        <div class="panel-heading"><h2>Diagnostic report</h2><button id="export" class="secondary" disabled>Export JSON</button></div>
+        <div id="empty"><div class="empty-icon">⌁</div><h3>No request selected</h3><p>Run a scenario or select a prior incident below to see the diagnostic report.</p></div>
+        <div id="report" hidden>
+          <div class="report-status"><strong id="final-status"></strong><span id="outcome"></span></div>
+          <p id="meta"></p>
+          <h3>Root-cause hypothesis</h3><p id="cause"></p>
+          <h3>Recommended next step</h3><p id="recommendation"></p>
+          <h3>Attempt trace</h3>
+          <div class="table-scroll"><table><thead><tr><th>Attempt</th><th>Status</th><th>Latency</th><th>Retry delay</th></tr></thead><tbody id="trace"></tbody></table></div>
+        </div>
+      </section>
+    </div>
+    <section class="panel history">
+      <div class="panel-heading"><h2>Recent diagnostics</h2><button id="refresh" class="secondary">Refresh</button></div>
+      <div class="table-scroll"><table><thead><tr><th>Time (local)</th><th>Scenario</th><th>Result</th><th>Duration</th><th>Inspect</th></tr></thead><tbody id="history"></tbody></table></div>
+      <p class="hint">The report history is intentionally ephemeral. Synthetic data only.</p>
+    </section>
+    <footer>Engineering portfolio demonstration • Not a production monitoring system</footer>
+  </main>
+</body>
+</html>
