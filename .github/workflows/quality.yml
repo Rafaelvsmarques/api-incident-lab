@@ -1,0 +1,19 @@
+name: Python static quality
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned Ruff
+        run: python -m pip install --only-binary=:all: ruff==0.17.8
+      - name: Check Python syntax patterns and Pyflakes rules
+        run: python -m ruff check --select E9,F --target-version py310 --output-format github api_incident_lab tests
