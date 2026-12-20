@@ -300,7 +300,10 @@ class Handler(BaseHTTPRequestHandler):
             self._json(413, {"error": "Invalid request body size."})
             return
         try:
-            payload = json.loads(self.rfile.read(size))
+            raw = self.rfile.read(size)
+            if len(raw) != size:
+                raise ValueError("Incomplete request body.")
+            payload = json.loads(raw)
             scenario, attempts, credentials = validate_payload(payload)
         except (ValueError, UnicodeDecodeError, RecursionError, TimeoutError) as exc:
             # Não devolva o conteúdo enviado na mensagem de erro.

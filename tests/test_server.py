@@ -1,5 +1,7 @@
 """Unit and integration tests using a genuine loopback HTTP server."""
 import json
+import http.client
+import socket
 import threading
 import unittest
 from urllib.error import HTTPError
@@ -127,6 +129,23 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(self.call("/api/diagnose", {"scenario": "unknown"})[0], 400)
         self.assertEqual(self.call("/api/diagnose", {"scenario": "healthy"}, {"Origin": "https://untrusted.invalid"})[0], 403)
         self.assertEqual(self.call("/health", headers={"Host": "untrusted.invalid"})[0], 400)
+
+    def test_truncated_request_body_is_not_executed(self):
+        before = self.call("/api/metrics")[1]["total"]
+        body = b'{"scenario":"healthy"}'
+        host = f"127.0.0.1:{self.server.server_port}"
+        with socket.create_connection(("127.0.0.1", self.server.server_port), timeout=3) as client:
+            headers = (f"POST /api/diagnose HTTP/1.0\r\nHost: {host}\r\n"
+                       f"Content-Type: application/json\r\nContent-Length: {len(body) + 5}\r\n\r\n")
+            client.sendall(headers.encode("ascii") + body)
+            client.shutdown(socket.SHUT_WR)
+            response = http.client.HTTPResponse(client)
+            response.begin()
+            try:
+                self.assertEqual(response.status, 400)
+            finally:
+                response.close()
+        self.assertEqual(self.call("/api/metrics")[1]["total"], before)
 
     def test_metrics_and_history(self):
         before = self.call("/api/metrics")[1]["total"]
