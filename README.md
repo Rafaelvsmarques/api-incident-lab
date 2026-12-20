@@ -1,5 +1,11 @@
 # API Incident Lab
 
+[Diagnóstico em Python](api_incident_lab/triage.py) · [Português](#português) · [English](#english)
+
+### O chamado terminou em HTTP 200. Houve falha?
+
+No chamado fictício **LAB-103**, a sincronização falhou antes de se recuperar. Rode `python -m api_incident_lab.triage --ticket LAB-103` e acompanhe os dois eventos de `trace-c`. O último status sozinho esconde o erro anterior.
+
 **Local troubleshooting laboratory for API integrations** • Python 3.10+ • No external dependencies
 
 A small, deliberately scoped engineering portfolio prototype. Simulate API incidents, make real HTTP requests, track retry and latency behavior, and export structured diagnostic reports. All upstream responses and credentials are synthetic.
@@ -12,7 +18,7 @@ Clone this repository, enter its directory and run:
 python -m api_incident_lab --port 8080
 ```
 
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080) in a browser. On Windows use `py -m api_incident_lab --port 8080` if the `python` command is unavailable. No API key, paid service, package installation, or database is required. Stop with Ctrl+C. Choose another available port if 8080 is occupied.
+Open `http://127.0.0.1:8080` in a browser. On Windows use `py -m api_incident_lab --port 8080` if the `python` command is unavailable. No API key, paid service, package installation, or database is required. Stop with Ctrl+C. Choose another available port if 8080 is occupied.
 
 Run automated unit and HTTP integration tests:
 
