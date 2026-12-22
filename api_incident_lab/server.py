@@ -93,6 +93,17 @@ class LabState:
             return False, remaining
 
 
+def _unique_json_keys(pairs):
+    # PT-BR: Campos repetidos tornariam a validação ambígua.
+    # EN: Repeated fields would make validation ambiguous.
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON field.")
+        result[key] = value
+    return result
+
+
 def validate_payload(payload):
     if not isinstance(payload, dict):
         raise ValueError("Expected a JSON object.")
@@ -292,8 +303,14 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get_content_type() != "application/json":
             self._json(415, {"error": "Expected application/json."})
             return
+        lengths = self.headers.get_all("Content-Length", [])
+        # PT-BR: O laboratório aceita apenas corpos de tamanho definido, sem framing ambíguo.
+        # EN: The lab accepts only fixed-length bodies without ambiguous framing.
+        if len(lengths) > 1 or self.headers.get("Transfer-Encoding") is not None:
+            self._json(400, {"error": "Ambiguous or unsupported request framing."})
+            return
         try:
-            size = int(self.headers.get("Content-Length", "0"))
+            size = int(lengths[0]) if lengths else 0
         except ValueError:
             size = -1
         if not 0 < size <= MAX_BODY:
@@ -303,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
             raw = self.rfile.read(size)
             if len(raw) != size:
                 raise ValueError("Incomplete request body.")
-            payload = json.loads(raw)
+            payload = json.loads(raw, object_pairs_hook=_unique_json_keys)
             scenario, attempts, credentials = validate_payload(payload)
         except (ValueError, UnicodeDecodeError, RecursionError, TimeoutError) as exc:
             # Não devolva o conteúdo enviado na mensagem de erro.

@@ -4,7 +4,7 @@ This is a synthetic, single-user, local training prototype, not a production or 
 
 - Bind strictly to 127.0.0.1; no remote upstreams or arbitrary URL input.
 - Only fixed, synthetic 'valid' or 'invalid' credentials are supported. Never send real credentials, customer data, or private records.
-- Host allowlist, same-origin checks for browser POSTs, 4 KiB JSON input cap, predefined scenario allowlist, bounded history, and bounded attempts reduce the attack surface.
+- Host allowlist, same-origin checks for browser POSTs, 4 KiB fixed-length JSON input cap, rejection of duplicate JSON fields or ambiguous request framing, predefined scenario allowlist, bounded history, and bounded attempts reduce the attack surface.
 - Default HTTP request logging is disabled; structured diagnostic logs include scenario, generated ID, outcome, attempts and elapsed time only.
 - No secret configuration file, TLS, real access control, durable audit logs, authentication for local users or production resource/concurrency limits.
 - The /mock/quota endpoint uses one global in-memory quota solely for demonstration.
