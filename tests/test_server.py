@@ -147,6 +147,32 @@ class IntegrationTests(unittest.TestCase):
                 response.close()
         self.assertEqual(self.call("/api/metrics")[1]["total"], before)
 
+    def test_ambiguous_post_input_is_not_executed(self):
+        before = self.call("/api/metrics")[1]["total"]
+        port = self.server.server_port
+        payload = b'{"scenario":"healthy"}'
+        duplicate = b'{"scenario":"timeout","scenario":"healthy"}'
+        cases = [
+            (duplicate, [("Content-Length", str(len(duplicate)))]),
+            (payload, [("Content-Length", str(len(payload))), ("Content-Length", "3")]),
+            (payload, [("Content-Length", str(len(payload))), ("Transfer-Encoding", "chunked")]),
+        ]
+        for body, headers in cases:
+            with self.subTest(headers=headers):
+                connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+                try:
+                    connection.putrequest("POST", "/api/diagnose")
+                    connection.putheader("Content-Type", "application/json")
+                    for name, value in headers:
+                        connection.putheader(name, value)
+                    connection.endheaders(body)
+                    with connection.getresponse() as response:
+                        self.assertEqual(response.status, 400)
+                        self.assertIn("error", json.loads(response.read()))
+                finally:
+                    connection.close()
+        self.assertEqual(self.call("/api/metrics")[1]["total"], before)
+
     def test_metrics_and_history(self):
         before = self.call("/api/metrics")[1]["total"]
         body = self.run_diagnostic("healthy")
