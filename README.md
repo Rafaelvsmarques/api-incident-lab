@@ -1,6 +1,6 @@
 # API Incident Lab
 
-[Diagnóstico em Python](api_incident_lab/triage.py) · [Português](#português) · [English](#english)
+[Início rápido](#quick-start--início-rápido) · [Diagnóstico em Python](api_incident_lab/triage.py) · [Testes de navegador](#browser-end-to-end-checks) · [Português](#português) · [English](#english)
 
 ### O chamado terminou em HTTP 200. Houve falha?
 
@@ -132,7 +132,7 @@ See [architecture and roadmap](docs/ARCHITECTURE.md), [business case](docs/BUSIN
 
 MVP for local use only. Not a production HTTP service, real-time monitoring service, security scanner, incident response system, or replacement for analysis of production evidence. It binds to loopback by design, accepts only predefined mock targets, stores no user credentials and keeps at most 100 transient reports. Use synthetic exercises only. No TLS, persistence, multitenancy, SSO or continuous uptime polling is included. Docker is intentionally omitted for the initial loopback-only runtime to avoid widening network exposure. See [SECURITY.md](SECURITY.md).
 
-Validation in the implementation environment: **26 automated tests passed** (including five HTTP requests from the collection and eight SQLite exercise tests). Run the suite yourself after cloning; a local test result is not evidence of production readiness. The CI workflow is supplied but remote execution is not claimed here. An optional browser end-to-end suite and workflow are provided below. The HTTP tests do not render the dashboard; browser results must be verified separately.
+Validation in the implementation environment: **26 automated tests passed** (including five HTTP requests from the collection and eight SQLite exercise tests). Run the suite yourself after cloning; a local test result is not evidence of production readiness. GitHub Actions also completed successfully for the validated revision: [unit and HTTP tests (Python 3.10/3.12)](https://github.com/Rafaelvsmarques/api-incident-lab/actions/runs/51624297654), [static checks (Ruff)](https://github.com/Rafaelvsmarques/api-incident-lab/actions/runs/51624297676), and [desktop/mobile Chromium end-to-end checks](https://github.com/Rafaelvsmarques/api-incident-lab/actions/runs/51624297812). These runs demonstrate the laboratory behavior, not production readiness or a complete accessibility audit. An optional browser suite is provided below.
 
 License: MIT.
 
