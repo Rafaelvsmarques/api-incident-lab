@@ -132,6 +132,18 @@ See [architecture and roadmap](docs/ARCHITECTURE.md), [business case](docs/BUSIN
 
 MVP for local use only. Not a production HTTP service, real-time monitoring service, security scanner, incident response system, or replacement for analysis of production evidence. It binds to loopback by design, accepts only predefined mock targets, stores no user credentials and keeps at most 100 transient reports. Use synthetic exercises only. No TLS, persistence, multitenancy, SSO or continuous uptime polling is included. Docker is intentionally omitted for the initial loopback-only runtime to avoid widening network exposure. See [SECURITY.md](SECURITY.md).
 
-Validation in the implementation environment: **24 automated tests passed** (including five HTTP requests from the collection and eight SQLite exercise tests). Run the suite yourself after cloning; a local test result is not evidence of production readiness. The CI workflow is supplied but remote execution is not claimed here. Browser visual and end-to-end testing are future work; the HTTP tests inspect the dashboard response but do not render it.
+Validation in the implementation environment: **26 automated tests passed** (including five HTTP requests from the collection and eight SQLite exercise tests). Run the suite yourself after cloning; a local test result is not evidence of production readiness. The CI workflow is supplied but remote execution is not claimed here. An optional browser end-to-end suite and workflow are provided below. The HTTP tests do not render the dashboard; browser results must be verified separately.
 
 License: MIT.
+
+## Browser end-to-end checks
+
+Optional regression suite for the local synthetic dashboard (no external requests or credentials):
+
+```bash
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+python -m tests.browser_e2e
+```
+
+The suite launches a disposable loopback server, exercises desktop (1280 × 900) and mobile (390 × 844) viewports, keyboard focus/submission, retry recovery, a non-retryable 403, metrics, history inspection and JSON export. It checks document overflow and uncaught page errors; it is not a full accessibility audit. The standard unittest suite stays dependency-free. The browser workflow records its own result in GitHub Actions.
